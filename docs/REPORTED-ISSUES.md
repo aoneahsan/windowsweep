@@ -5,6 +5,22 @@ Open defects found while using or documenting windowsweep, one `### ISSUE-NNN` e
 
 ## ⏳ Open
 
+### ISSUE-011 — The desktop app's Notifications tab says "This tab is not built yet"
+
+**Status:** OPEN · **Reported:** 2026-11-27 from the product PDF series (point-of-view batches 2–11) · **Affects:** `desktop/src/screens/Settings.tsx:86-89`, `desktop/src/i18n/locales/en/shell.json:75` (`pending.body`)
+
+**Symptom.** Settings → Notifications shows "This tab is not built yet. It is named here rather than hidden…" in a shipped build.
+
+**Suggested fix.** Build the tab (what the desktop app notifies about, with its switches), or remove it from `TABS` until it exists.
+
+### ISSUE-010 — The CHANGELOG's 1.5.1 entry spells the name "WindowSweep"
+
+**Status:** OPEN · **Reported:** 2026-11-27 from the product PDF series · **Affects:** `CHANGELOG.md` (1.5.1 entry, 2 places)
+
+**Symptom.** The product name is "windowsweep" (lower case) everywhere else; the 1.5.1 entry writes "WindowSweep" twice, and the CHANGELOG ships to npm.
+
+**Suggested fix.** Fix the two spellings; the next publish carries the correction.
+
 ### ISSUE-007 — `--help` says `--permanent` makes section 19 delete, and leaves out 27
 
 **Status:** OPEN · **Reported:** 2026-11-21 from LinkedIn Posts Automation (social cards for windowsweep) · **Affects:**

@@ -1,12 +1,20 @@
 # WindowSweep product — active guide
 
-**Last Updated:** 2026-11-18
+**Last Updated:** 2026-11-27
 
 <!-- fleet:node-26-13-1 v1 --> Node 26.13.1 LTS (.nvmrc), packages latest — 2026-11-16
 
 **Context pass:** 2026-11-13; next routine optimization eligible 2026-12-13.
 
 This public repository is the Windows PowerShell cleanup CLI, Node launcher, Tauri desktop app, shared schema, product docs and story records. It is nested inside `../windowsweep-root/`, an independent private Git checkout on `project-root`. The full September guide is preserved at `docs/context/product-guide-2026-09-28.md`; search it for a named invariant rather than loading it in full. The current state and every phase/subtask live in `docs/features/windowsweep-completion/00-tracker.json`. Start with the parent `../remaining-work-summary.md`; read exact rows of `../remaining-work.md` and `../completion-plan-v5-2026-09-24.md` only when working on them. The parent root and website use separate Git histories.
+
+<!-- issue-queues:v1 -->
+## 🔴 Open issues — read first, every session
+
+This repository's open defects are in `docs/REPORTED-ISSUES.md`. Read it at the start of every session, before other
+work, and fix what your task allows. A fixed entry moves to `docs/RESOLVED-ISSUES.md` with its date and the fixing commit
+or version; nothing is deleted. The project root's `CLAUDE.md` lists the queues of the sibling repositories.
+<!-- /issue-queues:v1 -->
 
 ## Routing and release state
 
@@ -33,7 +41,6 @@ This repo's owner primary is `main` and remote `o`. Fetch and merge before editi
 <!-- RULE:stop-work-git-gate v2026-10-20 -->
 
 Before stopping, commit every legitimate change and work-progress checkpoint in this repository and each independent nested repository, fetch and merge the designated upstream, push the documented working branch, then verify an empty worktree and `0 0` ahead/behind. Never stash, discard, reset, rebase, or force-push. If synchronization is blocked, report the exact repository, branch, blocker, and next action instead of calling the work complete. The full workflow remains authoritative in `~/.claude/rules/git-workflow.md`.
-
 
 ## Context measurement
 

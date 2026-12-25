@@ -64,7 +64,7 @@ export const ROSTER_SOURCE: readonly EcosystemProduct[] = [
     id: 'lifewell',
     name: 'LifeWell',
     tagline: 'Track your health, your way.',
-    url: 'https://lifewell.aoneahsan.com',
+    url: 'https://lifewellapp.com',
   },
   {
     id: 'labflow',

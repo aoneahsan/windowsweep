@@ -22,7 +22,7 @@
     { id: 'video-controls-plus', name: 'Video Controls Plus', blurb: 'Take complete control of any HTML5 video.', url: 'https://chromewebstore.google.com/detail/video-controls-plus/ihafdbecgnhendhckoknblmcminoikdb' },
     { id: 'ztools', name: 'ZTools', blurb: 'A toolbox of developer and creator utilities, one click away.', url: 'https://ztools.zaions.com' },
     { id: 'clearhire', name: 'ClearHire', blurb: 'Build a sharper resume and get discovered.', url: 'https://clearhire.aoneahsan.com' },
-    { id: 'lifewell', name: 'LifeWell', blurb: 'Track your health, your way.', url: 'https://lifewell.aoneahsan.com' },
+    { id: 'lifewell', name: 'LifeWell', blurb: 'Track your health, your way.', url: 'https://lifewellapp.com' },
     { id: 'labflow', name: 'LabFlow', blurb: 'Run your diagnostic lab end to end.', url: 'https://labflow.aoneahsan.com' },
     { id: 'pregnancy-pal', name: 'PregnancyPal', blurb: 'A calm companion through every week.', url: 'https://pregnancypal.aoneahsan.com' },
     { id: 'sms-mobile-app', name: 'SMS App', blurb: 'Send SMS at scale from your own Android device.', url: 'https://smsapp.aoneahsan.com' },

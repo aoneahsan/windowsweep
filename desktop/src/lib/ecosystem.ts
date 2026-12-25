@@ -88,7 +88,7 @@ export const ROSTER_SOURCE: readonly EcosystemProduct[] = [
     id: 'native-update',
     name: 'Native Update',
     tagline: 'Ship Capacitor app updates without the store wait.',
-    url: 'https://nativeupdate.aoneahsan.com',
+    url: 'https://nativeupdate.com',
   },
   {
     id: 'aoneahsan-portfolio',

@@ -21,8 +21,8 @@ const OWNED_HOSTS = new Set([
   'windowsweep.aoneahsan.com',
   'www.windowsweep.aoneahsan.com',
   'windowsweep-docs.aoneahsan.com',
-  'nativeupdate.aoneahsan.com',
-  'nativeupdate-docs.aoneahsan.com',
+  'nativeupdate.com',
+  'docs.nativeupdate.com',
 ]);
 
 /** Host + path prefix pairs: owned only when the path matches. */

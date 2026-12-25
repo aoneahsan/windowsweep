@@ -26,7 +26,7 @@
     { id: 'labflow', name: 'LabFlow', blurb: 'Run your diagnostic lab end to end.', url: 'https://labflow.aoneahsan.com' },
     { id: 'pregnancy-pal', name: 'PregnancyPal', blurb: 'A calm companion through every week.', url: 'https://pregnancypal.aoneahsan.com' },
     { id: 'sms-mobile-app', name: 'SMS App', blurb: 'Send SMS at scale from your own Android device.', url: 'https://smsapp.aoneahsan.com' },
-    { id: 'native-update', name: 'Native Update', blurb: 'Ship Capacitor app updates without the store wait.', url: 'https://nativeupdate.aoneahsan.com' },
+    { id: 'native-update', name: 'Native Update', blurb: 'Ship Capacitor app updates without the store wait.', url: 'https://nativeupdate.com' },
     { id: 'aoneahsan-portfolio', name: 'Meet the Developer', blurb: 'The developer behind these tools.', url: 'https://aoneahsan.com' },
     { id: 'files-hub', name: 'FilesHub', blurb: 'File storage and 70+ developer utilities behind one API key.', url: 'https://fileshub.zaions.com' },
     { id: 'habitforge', name: 'HabitForge', blurb: 'Turns consistency into a rope you can see.', url: 'https://habitforge.aoneahsan.com' },

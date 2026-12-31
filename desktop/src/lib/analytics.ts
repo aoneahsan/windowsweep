@@ -188,6 +188,7 @@ async function startSentry(dsn: string): Promise<void> {
       genAI: { inputs: false, outputs: false },
       databaseQueryData: false,
       queues: false,
+      hostName: false,
       stackFrameVariables: false,
     },
     beforeSend(event) {

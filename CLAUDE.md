@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-11-27
 
-<!-- fleet:node-26-13-1 v1 --> Node 26.13.1 LTS (.nvmrc), packages latest — 2026-11-16
+<!-- fleet:node-26-15-1 v1 --> Node 26.15.1 LTS (.nvmrc), packages latest — 2027-01-01
 
 **Context pass:** 2026-11-13; next routine optimization eligible 2026-12-13.
 

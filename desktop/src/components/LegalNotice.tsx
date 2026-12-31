@@ -34,7 +34,7 @@ function settle(show: boolean): void {
 export function LegalNotice() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const phase = useNotices((s) => s.legal);
-  const release = useNotices((s) => s.release);
+  const release = useNotices((s) => s.release || s.floor);
   /* Who is signed in, and whose record has been read: written by the auth events, read when the bar draws. */
   const accountRef = useRef<{ api: AccountApi | null; uid: string | null; read: string | null }>({
     api: null,

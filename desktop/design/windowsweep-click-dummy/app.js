@@ -700,12 +700,53 @@
     if (block) { var app = document.querySelector('.app'); if (app) app.inert = true; update.focus(); }
   }
 
+  /* The lowest version still accepted (update flow layer 3), read from Native Update. The release gate
+     speaks first. ?floor=observe (no limit named) · starts (2 left) · last (the next start) · block */
+  function buildFloor() {
+    var floor = new URLSearchParams(location.search).get('floor');
+    if (!floor || document.querySelector('[data-ws-release]')) return;
+    var block = floor === 'block';
+    var host = el('section', block ? 'ws-release-block' : 'ws-release-notice');
+    host.setAttribute('data-ws-floor', '');
+    host.setAttribute('role', block ? 'alertdialog' : 'status');
+    if (block) { host.setAttribute('aria-modal', 'true'); host.setAttribute('aria-labelledby', 'ws-floor-title'); }
+    var box = el('div', 'panel pad ws-release-box');
+    box.appendChild(el('p', 'caps ink-3', 'Release update'));
+    var title = el('h2', 't-lg wide', block ? 'windowsweep 1.6.0 or newer is required.' : 'This copy of windowsweep is old.');
+    title.id = 'ws-floor-title'; box.appendChild(title);
+    box.appendChild(el('p', 't-sm', block ? 'Nothing else in windowsweep works until it is installed.'
+      : floor === 'starts' ? 'It is 1.5.0. Starts left before 1.6.0 or newer is required: 2.'
+      : floor === 'last' ? 'It is 1.5.0. The next start needs 1.6.0 or newer.'
+      : 'It is 1.5.0. Install 1.6.0 or newer when no cleanup is running.'));
+    if (block) {
+      box.appendChild(el('p', 'mono t-sm ink-3', 'Running 1.5.0 · required 1.6.0'));
+      box.appendChild(el('p', 't-sm ink-3', 'Your settings and history are untouched.'));
+    }
+    var status = el('p', 't-sm'); status.setAttribute('role', 'status'); box.appendChild(status);
+    var actions = el('div', 'ws-release-actions');
+    var update = el('button', 'btn btn-primary', block ? 'Update' : 'Update now'); update.type = 'button';
+    update.addEventListener('click', function () {
+      update.disabled = true; status.textContent = 'Checking for the update…';
+      setTimeout(function () { status.textContent = 'Downloading 1.6.0 · 40%'; }, 700);
+      setTimeout(function () { status.textContent = 'Installing. windowsweep restarts when it finishes.'; }, 1500);
+      setTimeout(function () { location.href = location.pathname; }, 2600);
+    });
+    actions.appendChild(update);
+    if (!block) {
+      var later = el('button', 'btn', 'Later'); later.type = 'button';
+      later.addEventListener('click', function () { host.remove(); }); actions.appendChild(later);
+    }
+    box.appendChild(actions); host.appendChild(box); document.body.appendChild(host);
+    if (block) { var app = document.querySelector('.app'); if (app) app.inert = true; update.focus(); }
+  }
+
   /* ------------------------------------------------------------------------- */
   function boot() {
     buildTitlebar(document.querySelector('[data-ws-titlebar]'));
     buildRail(document.querySelector('[data-ws-rail]'));
     buildPanel();
     buildNotices();
+    buildFloor();
 
     // the theme toggle is injected by the SAME owner that builds the panel and the
     // bar it lands in, so the three cannot disagree

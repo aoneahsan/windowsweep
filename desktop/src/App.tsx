@@ -25,6 +25,7 @@ import {
 import { Shell } from './components/Shell';
 import { LicenceInactive } from './components/LicenceInactive';
 import { LegalNotice } from './components/LegalNotice';
+import { FloorGate } from './components/FloorGate';
 import { ReleaseGate } from './components/ReleaseGate';
 import { Splash } from './screens/Splash';
 import { useStore } from './state/store';
@@ -124,6 +125,7 @@ function RootLayout() {
     <>
       <Outlet />
       <ReleaseGate />
+      <FloorGate />
       <LegalNotice />
     </>
   );

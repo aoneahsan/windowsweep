@@ -3,12 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { buildVersion, REPO_URL } from '../lib/config';
-import { openExternal } from '../lib/links';
-import { errorText, logger } from '../lib/logger';
+import { buildVersion } from '../lib/config';
 import { watchReleaseRecord } from '../lib/release-feed';
 import {
-  compareSemver,
   decideRelease,
   parseStoredNotice,
   type ReleaseDecision,
@@ -16,16 +13,17 @@ import {
   type StoredReleaseNotice,
 } from '../lib/release-state';
 import { readStored, removeStored, writeStored } from '../lib/storage';
-import { checkForUpdate, LATER_CHECK_TIMEOUT_MS, restartApp } from '../lib/updater';
 import { useNotices } from '../state/notices';
+import {
+  InstallFallback,
+  InstallProgress,
+  useInertApp,
+  useInstall,
+  type InstallStatus,
+} from './release-install';
 
 const NOTICE_KEY = 'windowsweep:release-notice';
 const RUN_ID = crypto.randomUUID();
-const RELEASE_URL = `${REPO_URL}/releases`;
-const SUPPORT_URL = `${REPO_URL}/issues`;
-
-type InstallStatus = 'idle' | 'checking' | 'downloading' | 'installing' | 'offline' | 'failed';
-
 function savedNotice(): StoredReleaseNotice | null {
   return parseStoredNotice(readStored<unknown>(NOTICE_KEY, null));
 }
@@ -64,16 +62,21 @@ function initialDecision(): ReleaseDecision {
   );
 }
 
+/** The dummy's offline and failed states, in a development build only. */
+function previewStatus(): InstallStatus {
+  if (!import.meta.env.DEV) return 'idle';
+  const mode = new URLSearchParams(window.location.search).get('release');
+  return mode === 'offline' || mode === 'failed' ? mode : 'idle';
+}
+
 /** A normal release is announced now; its saved notice blocks at the next launch. */
 export function ReleaseGate() {
   const { t } = useTranslation();
   const [decision, setDecision] = useState<ReleaseDecision>(initialDecision);
-  const [status, setStatus] = useState<InstallStatus>(() => {
-    if (!import.meta.env.DEV) return 'idle';
-    const mode = new URLSearchParams(window.location.search).get('release');
-    return mode === 'offline' || mode === 'failed' ? mode : 'idle';
-  });
-  const [progress, setProgress] = useState<number | null>(null);
+  const install = useInstall(
+    decision.kind === 'none' ? buildVersion : decision.release.version,
+    previewStatus()
+  );
   const updateRef = useRef<HTMLButtonElement>(null);
   const storedRef = useRef<StoredReleaseNotice | null>(savedNotice());
 
@@ -110,25 +113,10 @@ export function ReleaseGate() {
   }, []);
 
   const blocked = decision.kind === 'block';
+  useInertApp(blocked);
   useEffect(() => {
-    if (!blocked) return;
-    const appRoot = document.getElementById('root');
-    const makeInert = () => {
-      appRoot?.querySelectorAll<HTMLElement>('.app').forEach((app) => {
-        app.inert = true;
-      });
-    };
-    makeInert();
-    const observer = new MutationObserver(makeInert);
-    if (appRoot) observer.observe(appRoot, { childList: true, subtree: true });
-    updateRef.current?.focus();
-    return () => {
-      observer.disconnect();
-      appRoot?.querySelectorAll<HTMLElement>('.app').forEach((app) => {
-        app.inert = false;
-      });
-    };
-  }, [blocked]);
+    if (blocked && !install.busy) updateRef.current?.focus();
+  }, [blocked, install.busy]);
 
   /* The legal bar gives way to either surface, so the gate says when one is up (`state/notices.ts`). */
   const shown = decision.kind === 'block' || (decision.kind === 'notice' && !decision.dismissed);
@@ -142,31 +130,6 @@ export function ReleaseGate() {
   if (!shown) return null;
 
   const release = decision.release;
-  const onUpdate = async (): Promise<void> => {
-    setStatus('checking');
-    setProgress(null);
-    try {
-      // A press is asked for and watched, so it waits as long as a background check (ISSUE-006).
-      const outcome = await checkForUpdate(LATER_CHECK_TIMEOUT_MS);
-      if (outcome.kind !== 'available') {
-        setStatus(outcome.kind === 'skipped' && !navigator.onLine ? 'offline' : 'failed');
-        return;
-      }
-      const updaterOrder = compareSemver(outcome.handle.version, release.version);
-      if (updaterOrder === null || updaterOrder < 0) {
-        setStatus('failed');
-        return;
-      }
-      setStatus('downloading');
-      await outcome.handle.downloadAndInstall((percent) => setProgress(percent));
-      setStatus('installing');
-      await restartApp();
-    } catch (error) {
-      logger.warn('release update failed', { error: errorText(error) });
-      setStatus(navigator.onLine ? 'failed' : 'offline');
-    }
-  };
-
   const onLater = (): void => {
     if (decision.kind !== 'notice') return;
     const stored = storedRef.current;
@@ -177,14 +140,6 @@ export function ReleaseGate() {
     setDecision({ ...decision, dismissed: true });
   };
 
-  const external = (href: string): void => {
-    void openExternal(href).catch((error: unknown) => {
-      logger.warn('release fallback link failed', { error: errorText(error) });
-    });
-  };
-
-  const busy = status === 'checking' || status === 'downloading' || status === 'installing';
-  const hasFailed = status === 'failed';
   const titleKey = blocked ? 'release.block.title' : 'release.notice.title';
   return (
     <section
@@ -217,35 +172,16 @@ export function ReleaseGate() {
             <p className="t-sm ink-3">{t('release.settingsUntouched')}</p>
           </>
         ) : null}
-        <p className="t-sm" role="status">
-          {status === 'checking' ? t('release.checking') : null}
-          {status === 'downloading'
-            ? progress === null
-              ? t('release.downloadingUnknown', { version: release.version })
-              : t('release.downloading', {
-                  version: release.version,
-                  percent: Math.round(progress),
-                })
-            : null}
-          {status === 'installing' ? t('release.installing') : null}
-          {status === 'offline' ? t('release.offline') : null}
-          {hasFailed ? t('release.failed') : null}
-        </p>
+        <InstallProgress install={install} version={release.version} />
         <div className="ws-release-actions">
           <button
             ref={updateRef}
             className="btn btn-primary"
             type="button"
-            disabled={busy}
-            onClick={() => void onUpdate()}
+            disabled={install.busy}
+            onClick={() => void install.start()}
           >
-            {t(
-              hasFailed || status === 'offline'
-                ? 'release.retry'
-                : blocked
-                  ? 'release.update'
-                  : 'release.updateNow'
-            )}
+            {t(install.retry ? 'release.retry' : blocked ? 'release.update' : 'release.updateNow')}
           </button>
           {!blocked ? (
             <button className="btn" type="button" onClick={onLater}>
@@ -253,18 +189,7 @@ export function ReleaseGate() {
             </button>
           ) : null}
         </div>
-        {hasFailed ? (
-          <div className="ws-release-fallback t-sm ink-3">
-            <p>{t('release.fallback')}</p>
-            <button className="lnk" type="button" onClick={() => external(RELEASE_URL)}>
-              {t('release.releasePage')}
-            </button>
-            <p>{t('release.supportHint')}</p>
-            <button className="lnk" type="button" onClick={() => external(SUPPORT_URL)}>
-              {t('release.support')}
-            </button>
-          </div>
-        ) : null}
+        <InstallFallback install={install} />
       </div>
     </section>
   );

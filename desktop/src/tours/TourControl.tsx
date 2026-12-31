@@ -48,7 +48,7 @@ export function TourControl() {
   const phase = useStore((s) => s.phase);
   /* D90: on a first run the one-time hint waits until the legal bar has closed - two notes never stack.
      A release notice or block holds it on every launch, as the dummy's `app.js` gives no hint beside one. */
-  const legalHolds = useNotices((s) => holdsTourHint(s.legal, path) || s.release);
+  const legalHolds = useNotices((s) => holdsTourHint(s.legal, path) || s.release || s.floor);
   const userId = useStore((s) => s.user?.uid ?? null);
   const [hint, setHint] = useState(false);
   const [remoteState, setRemoteState] = useState<{

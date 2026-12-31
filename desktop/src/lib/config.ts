@@ -26,6 +26,9 @@ export const supabaseConfig = {
   publishableKey: env.VITE_SUPABASE_PUBLISHABLE_KEY,
 };
 
+/** Native Update's public device key; empty, the lowest accepted version is never read. */
+export const nativeUpdateKey = env.VITE_NATIVE_UPDATE_KEY?.trim() ?? '';
+
 /** Empty in our own builds; configured only for a licensed client build. */
 export const whiteLabelKey = env.VITE_WHITE_LABEL_KEY?.trim() ?? '';
 

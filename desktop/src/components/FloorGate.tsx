@@ -1,9 +1,9 @@
 /** The lowest accepted version on screen: a notice while there is time, then the full window. */
 
 import { useEffect, useRef, useState } from 'react';
+import type { FloorView } from 'native-update-client/tauri';
 import { useTranslation } from 'react-i18next';
 
-import type { FloorView } from '../lib/floor-view';
 import { dismissFloorNotice, updateFromFloor, watchUpdateFloor } from '../lib/update-floor';
 import { useNotices } from '../state/notices';
 import { useStore } from '../state/store';
@@ -15,7 +15,7 @@ export function FloorGate() {
   const [view, setView] = useState<FloorView>({ kind: 'none' });
   const release = useNotices((s) => s.release);
   const running = useStore((s) => s.phase === 'running');
-  const required = view.kind === 'none' ? '' : view.required;
+  const required = view.kind === 'none' ? '' : view.minimum;
   const install = useInstall(required);
   const updateRef = useRef<HTMLButtonElement>(null);
 
@@ -44,12 +44,12 @@ export function FloorGate() {
         : { result: 'failed', code: 'UPDATE_NOT_INSTALLED' }
     );
   const noticeText = () => {
-    if (view.kind !== 'notice' || view.startsLeft === null) {
+    if (view.kind !== 'notice' || view.opensLeft === null) {
       return t('floor.notice.whenYouCan', { installed, required });
     }
-    return view.startsLeft === 0
+    return view.opensLeft === 0
       ? t('floor.notice.last', { installed, required })
-      : t('floor.notice.starts', { installed, required, starts: view.startsLeft });
+      : t('floor.notice.starts', { installed, required, starts: view.opensLeft });
   };
 
   return (

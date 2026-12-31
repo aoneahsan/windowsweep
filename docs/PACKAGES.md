@@ -117,7 +117,7 @@ decoding change nothing here); `driver.js` 1.11.0 → 1.14.0 (exact); the rest m
 | `driver.js` | `1.14.0` | MIT licensed spotlight for the approved desktop page tours; its popover and controls are replaced by the app's accessible card. Verified against the installed `LICENSE`. |
 | `i18next` | `^27.1.3` | Every user-visible string, from day one |
 | `motion` | `^13.4.4` | Entrance and state motion, gated on the `motion` axis AND the OS query |
-| `native-update` | `5.2.5` | `native-update/update-floor` only: the lowest version still accepted (`src/lib/update-floor.ts`). Its Capacitor peers are not used here |
+| `native-update-client` | `1.0.0` | `native-update-client/tauri`: the lowest version still accepted (`src/lib/update-floor.ts`) |
 | `react` | `^19.3.0` | used by the screens |
 | `react-aria-components` | `^1.21.1` | The interactive primitives. The click dummy specifies the look; RAC owns the DOM |
 | `react-dom` | `^19.3.0` | used by the screens |

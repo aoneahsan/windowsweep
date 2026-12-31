@@ -1,15 +1,14 @@
 /**
- * Update flow layer 3: the lowest version still accepted, read from Native Update after the first
- * paint of a start and when the window comes back. Never on a timer. It catches a copy that the
- * updater and the release record both failed to move.
+ * Update flow layer 3: the lowest version still accepted, held on Native Update. The package reads it
+ * after the first paint of a start and when the window comes back, never on a timer. It catches a copy
+ * that the updater and the release record both failed to move.
  *
  * 🔴 The client loads by a dynamic import, so a build without the key never pulls it in.
  */
 
-import type { FloorStepOutcome, UpdateFloorController } from 'native-update/update-floor';
+import type { AppFloor, FloorStepOutcome, FloorView } from 'native-update-client/tauri';
 
 import { buildVersion, nativeUpdateKey, whiteLabelKey } from './config';
-import { floorView, type FloorView } from './floor-view';
 import { errorText, logger } from './logger';
 import { readStored, writeStored } from './storage';
 import { checkForUpdate, LATER_CHECK_TIMEOUT_MS } from './updater';
@@ -17,13 +16,12 @@ import { checkForUpdate, LATER_CHECK_TIMEOUT_MS } from './updater';
 const SERVER_URL = 'https://nativeupdatebe.aoneahsan.com/api';
 const STORE_KEY = 'windowsweep:update-floor';
 
-type Trigger = 'cold-start' | 'resume';
 interface Source {
   key: string;
   version: string;
 }
 
-let controller: Promise<UpdateFloorController> | null = null;
+let opened: Promise<AppFloor | null> | null = null;
 /** The press on Update, given by the screen that shows its progress. */
 let install: (() => Promise<FloorStepOutcome>) | null = null;
 
@@ -47,12 +45,14 @@ async function stageUpdate(): Promise<FloorStepOutcome> {
     : { result: 'failed', code: 'UPDATE_CHECK_SKIPPED' };
 }
 
-async function create({ key, version }: Source): Promise<UpdateFloorController> {
-  const { createUpdateFloor } = await import('native-update/update-floor');
-  return createUpdateFloor({
+async function open(): Promise<AppFloor | null> {
+  const from = await source();
+  if (!from) return null;
+  const { createTauriFloor } = await import('native-update-client/tauri');
+  return createTauriFloor({
     serverUrl: SERVER_URL,
-    apiKey: key,
-    platform: 'desktop',
+    apiKey: from.key,
+    version: from.version,
     storageKey: STORE_KEY,
     storage: {
       get: (name) => Promise.resolve(readStored<string | null>(name, null)),
@@ -61,62 +61,41 @@ async function create({ key, version }: Source): Promise<UpdateFloorController> 
         return Promise.resolve();
       },
     },
-    getInstalled: () => ({ versionName: version }),
-    layer1: [{ step: 'desktop-update', run: stageUpdate }],
+    selfUpdate: stageUpdate,
     updateNow: () => install?.() ?? Promise.resolve({ result: 'unsupported' }),
     logger: { warn: (message) => logger.warn(`update floor: ${message}`) },
   });
 }
 
-/** Read now and on every return, and hand each answer to the screen. */
+/** Hand each answer to the screen. Returns the function that stops it. */
 export function watchUpdateFloor(onView: (view: FloorView) => void): () => void {
   let active = true;
-  let off: (() => void) | null = null;
-  const read = async (trigger: Trigger): Promise<void> => {
-    try {
-      if (!controller) {
-        const from = await source();
-        if (!from) return;
-        controller ??= create(from);
-      }
-      const floor = await controller;
-      if (!active) return;
-      off ??= floor.subscribe((status) => onView(floorView(status)));
-      onView(floorView(await floor.check(trigger)));
-    } catch (error) {
-      logger.warn('update floor check failed', { error: errorText(error) });
-    }
-  };
-  let first = 0;
-  const frame = window.requestAnimationFrame(() => {
-    first = window.setTimeout(() => void read('cold-start'), 0);
-  });
-  // The client itself reads at most once a minute.
-  const onReturn = () => {
-    if (document.visibilityState === 'visible') void read('resume');
-  };
-  document.addEventListener('visibilitychange', onReturn);
-  window.addEventListener('focus', onReturn);
+  let stop: (() => void) | undefined;
+  opened ??= open();
+  opened
+    .then((floor) => {
+      if (active) stop = floor?.watch(onView);
+    })
+    .catch((error: unknown) => {
+      opened = null;
+      logger.warn('update floor did not load', { error: errorText(error) });
+    });
   return () => {
     active = false;
-    off?.();
-    window.cancelAnimationFrame(frame);
-    window.clearTimeout(first);
-    document.removeEventListener('visibilitychange', onReturn);
-    window.removeEventListener('focus', onReturn);
+    stop?.();
   };
 }
 
 /** Hide the notice until the next start. */
 export function dismissFloorNotice(): void {
-  void controller?.then((floor) => floor.dismissNotice());
+  void opened?.then((floor) => floor?.dismissNotice());
 }
 
 /** Update, from the notice or the block: `run` installs, and the result is kept for the report. */
 export async function updateFromFloor(run: () => Promise<FloorStepOutcome>): Promise<void> {
   install = run;
   try {
-    await (await controller)?.updateNow();
+    await (await opened)?.updateNow();
   } catch (error) {
     logger.warn('update from the floor failed', { error: errorText(error) });
   }

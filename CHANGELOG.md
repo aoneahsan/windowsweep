@@ -9,6 +9,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Desktop: an old copy says so.** When the installed window is older than the lowest version still accepted, a card
+  names both versions and offers the update. If a version is ever required, the window asks for that update before
+  anything else. When the check can't be reached, nothing is held back.
+
 ## [1.5.1] - 2026-11-21
 
 ### Changed
